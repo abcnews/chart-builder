@@ -166,6 +166,8 @@
 
     return Math.floor(chartWidth / (maxLabelLength * ESTIMATED_CHARACTER_WIDTH + TICK_LABEL_GAP));
   });
+
+  const sources = $derived(visState.config.sources.filter(d => !d.deleted));
 </script>
 
 <TypographyProvider>
@@ -222,13 +224,13 @@
       {@render editorLayer?.()}
     </LayerCake>
 
-    {#if (visState.config.description && visState.config.description.length > 0) || visState.config.sources.length}
+    {#if (visState.config.description && visState.config.description.length > 0) || sources.length}
       <footer>
         {#if visState.config.description}<p>{visState.config.description}</p>{/if}
-        {#if visState.config.sources.length > 0}
+        {#if sources.length > 0}
           <p>
             Sources:
-            {#each visState.config.sources as source, i}
+            {#each sources as source, i}
               {#if i > 0}·
               {/if}{#if source.url && source.url.length > 0}<a href={source.url}>{source.label}</a>{:else}<span
                   >{source.label}</span
