@@ -106,3 +106,32 @@ export const parseManualTicks = <T extends keyof ColumnDataTypeMap>(
 
   return ticks.length > 0 ? ticks : undefined;
 };
+
+/**
+   * Linear interpolation of domain bounds results in non-linear changes for points when rendered to the screen. This
+   * function interpolates the bounds (min/max) non-linearly in a way that creates linear interpolation for points on
+   * the scale.
+   *
+   * One limitation of this function is that it can only handle positive numbers and spans.
+   * TODO: find a solution that can handle bounds that cross zero and/or are reversed.
+   *
+   * @param from The start of the interpolation
+   * @param to The end of the interpolation
+   */
+export const interpolateDomain = (from: [number, number] | undefined, to: [number, number] | undefined) => {
+  // Nothing to interpolate between, return end domain
+  if (!from || !to) return () => to;
+
+  // How big are our domains?
+  const spanA = from[1] - from[0];
+  const spanB = to[1] - to[0];
+
+  // Can't handle zero or negative spans
+  if (spanA <= 0 || spanB <= 0) return () => to;
+
+  // Convert domain space into screen space
+  return (t: number): [number, number] => {
+    const w = (t * spanA) / (t * spanA + (1 - t) * spanB);
+    return [from[0] + (to[0] - from[0]) * w, from[1] + (to[1] - from[1]) * w];
+  };
+}
